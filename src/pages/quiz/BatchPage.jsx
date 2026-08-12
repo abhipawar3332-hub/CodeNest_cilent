@@ -427,7 +427,9 @@ function BatchPage() {
         studentId,
         action,
       };
-      await batchRequests({ id: batchData._id, data });
+      // unwrap() so a rejected request actually reaches this catch; the toast
+      // itself is handled by useMutationToast above.
+      await batchRequests({ id: batchData._id, data }).unwrap();
     } catch (error) {
       console.error("Error handling batch request:", error);
     }

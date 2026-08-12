@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { config, server } from "../../constants/config";
 import { hostExists } from "../../redux/reducers/auth";
+import { getErrorMessage } from "../../utils/errors";
 
 function HostLogin() {
   const [email, setEmail] = useState("");
@@ -34,10 +35,13 @@ function HostLogin() {
         dispatch(hostExists(host)); // 'hostData' contains the host information
         toast.success(message); // Displaying success message from the API
         navigate("/host-dashboard");
+      } else {
+        toast.error(message || "Login failed. Please try again.");
       }
     } catch (error) {
       // If there was an error, show the error message
-      toast.error(error?.response?.data?.message || "Something Went Wrong");
+      console.error("Host login failed:", error);
+      toast.error(getErrorMessage(error, "Something Went Wrong"));
     }
   };
 

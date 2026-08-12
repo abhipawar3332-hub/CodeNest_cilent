@@ -7,7 +7,9 @@ import { useSelector } from "react-redux";
 import { utils, write } from "xlsx";
 // Update FaFileWord import
 import { FaFileExcel, FaFilePdf, FaSyncAlt, FaTrophy } from "react-icons/fa";
+import toast from "react-hot-toast";
 import useMutationToast from "../../hooks/useMutationToast";
+import { getErrorMessage } from "../../utils/errors";
 import {
   useCalculateLeaderboardMutation,
   useGetLeaderboardQuery,
@@ -57,17 +59,21 @@ const LeaderboardPanel = ({ type }) => {
   const onRefresh = async () => {
     try {
       if (type === "challenge") {
-        const response = await calculateLeaderboard(challengeID);
-        if (response?.data?.leaderboard) {
-          setLeaderboardParticipants(
-            response.data.leaderboard.participants || []
-          );
+        // unwrap() so a failed calculation rejects instead of silently
+        // returning `{ error }`; the toast is handled by useMutationToast.
+        const response = await calculateLeaderboard(challengeID).unwrap();
+        if (response?.leaderboard) {
+          setLeaderboardParticipants(response.leaderboard.participants || []);
         }
       } else if (type === "quiz") {
-        await refetchQuizLeaderboard();
+        const result = await refetchQuizLeaderboard();
+        if (result?.error) throw result.error;
       }
     } catch (error) {
       console.error("Error refreshing leaderboard:", error);
+      if (type === "quiz") {
+        toast.error(getErrorMessage(error, "Failed to refresh the leaderboard."));
+      }
     }
   };
 

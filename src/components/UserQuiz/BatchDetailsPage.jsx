@@ -12,6 +12,8 @@ import PopupModal from "../../shared/PopupModal";
 import { setQuizID } from "../../redux/reducers/auth";
 import { useNavigate } from "react-router-dom";
 import { CalendarIcon } from "lucide-react";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../utils/errors";
 
 // Dummy notifications
 const notifications = [
@@ -62,7 +64,13 @@ const QuizList = ({ title, status, color, quizzes }) => {
   const [quizInitialize] = useQuizInitializeMutation();
 
   const onAccept = async () => {
-    await quizInitialize({ quizId: selectedQuiz });
+    try {
+      await quizInitialize({ quizId: selectedQuiz }).unwrap();
+    } catch (error) {
+      console.error("Failed to initialize the quiz:", error);
+      toast.error(getErrorMessage(error, "Unable to start this quiz."));
+      return; // Do not enter a quiz that could not be initialized
+    }
     dispatch(setQuizID(selectedQuiz));
     navigate("/user/quiz");
   };

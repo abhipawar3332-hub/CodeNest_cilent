@@ -17,6 +17,8 @@ import {
 } from "../../redux/api/api";
 import { setQuizID } from "../../redux/reducers/auth";
 import QuizResults from "./QuizResults";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../utils/errors";
 
 function MainQuiz() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -158,14 +160,21 @@ function MainQuiz() {
   }, [currentQuestion]);
   
 
-  const handleAnswerSelect = (questionId, optionIndex) => {
+  const handleAnswerSelect = async (questionId, optionIndex) => {
     const timeTaken = timeSpent[questionId] || 0;
-    submitQuizQuestion({
-      quizId: quizID,
-      questionId: questionId,
-      selectedOption: optionIndex,
-      timeTaken: timeTaken * 1000, // Convert seconds to milliseconds
-    });
+    try {
+      await submitQuizQuestion({
+        quizId: quizID,
+        questionId: questionId,
+        selectedOption: optionIndex,
+        timeTaken: timeTaken * 1000, // Convert seconds to milliseconds
+      }).unwrap();
+    } catch (error) {
+      console.error("Failed to save the selected answer:", error);
+      toast.error(
+        getErrorMessage(error, "Your answer could not be saved. Please retry.")
+      );
+    }
   };
 
   const handleQuizSubmit = () => {

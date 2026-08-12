@@ -205,6 +205,7 @@ import { useNavigate } from "react-router-dom";
 // Redux actions
 import { hostExists, userExists } from "../../redux/reducers/auth";
 import { server, config } from "../../constants/config";
+import { getErrorMessage } from "../../utils/errors";
 
 // Banner images
 const backgroundBanners = ["images/bg1.jpg", "images/bg4.jpg"];
@@ -276,7 +277,8 @@ const Body = () => {
         setError(data.message || "Invalid email or password.");
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Invalid email or password.");
+      console.error("Login failed:", err);
+      setError(getErrorMessage(err, "Invalid email or password."));
     }
   };
 
@@ -303,7 +305,8 @@ const Body = () => {
         setError(data.message || "Signup failed, please try again.");
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Signup failed, please try again.");
+      console.error("Signup failed:", err);
+      setError(getErrorMessage(err, "Signup failed, please try again."));
     }
   };
 

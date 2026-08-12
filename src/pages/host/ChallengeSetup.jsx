@@ -299,12 +299,18 @@ function ChallengeSetup({ onClose, activeMode }) {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    if (activeMode === "quizzes") {
-      await handleCreateBatch();
-    } else if (activeMode === "contests") {
-      await handleCreateCodingChallenge();
-    } else {
-      await handleCreateQuestionBank();
+    try {
+      if (activeMode === "quizzes") {
+        await handleCreateBatch();
+      } else if (activeMode === "contests") {
+        await handleCreateCodingChallenge();
+      } else {
+        await handleCreateQuestionBank();
+      }
+    } catch (error) {
+      // The rejection is already surfaced by useMutationToast; catching it here
+      // keeps it from becoming an unhandled promise rejection.
+      console.error(`Failed to create ${type}:`, error);
     }
   };
 
