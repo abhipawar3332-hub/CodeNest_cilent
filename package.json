@@ -16,7 +16,7 @@
     "@react-three/fiber": "^8.18.0",
     "@reduxjs/toolkit": "^2.3.0",
     "animate.css": "^4.1.1",
-    "axios": "^1.7.7",
+    "axios": "^1.19.0",
     "campus-test": "file:",
     "chart.js": "^4.5.0",
     "clsx": "^2.1.1",
@@ -27,11 +27,11 @@
     "framer-motion": "^11.12.0",
     "html-docx-js": "^0.3.1",
     "idb": "^8.0.0",
-    "jspdf": "^3.0.0",
-    "jspdf-autotable": "^5.0.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
     "lucide-react": "^0.475.0",
     "lz-string": "^1.5.0",
-    "mammoth": "^1.9.0",
+    "mammoth": "^1.12.1",
     "moment": "^2.30.1",
     "moment-timezone": "^0.5.47",
     "react": "^18.3.1",
@@ -40,11 +40,11 @@
     "react-hot-toast": "^2.4.1",
     "react-icons": "^5.3.0",
     "react-redux": "^9.1.2",
-    "react-router-dom": "^6.27.0",
+    "react-router-dom": "^6.30.4",
     "react-typing-effect": "^2.0.5",
     "redux-persist": "^6.0.0",
     "redux-persist-indexeddb-storage": "^1.0.4",
-    "swiper": "^11.2.10",
+    "swiper": "^14.0.7",
     "three": "^0.175.0",
     "xlsx": "^0.18.5"
   },
@@ -59,8 +59,8 @@
     "eslint-plugin-react-hooks": "^5.1.0-rc.0",
     "eslint-plugin-react-refresh": "^0.4.12",
     "globals": "^15.9.0",
-    "postcss": "^8.4.47",
+    "postcss": "^8.5.26",
     "tailwindcss": "^3.4.14",
-    "vite": "^5.4.8"
+    "vite": "^5.4.21"
   }
 }
