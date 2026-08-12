@@ -1,22 +1,8 @@
-// ProtectedLayout.js
-import React from "react";
-import { Outlet } from "react-router-dom";
+import FixedNavbarLayout from "../../shared/FixedNavbarLayout";
 import HostNavbar from "./HostNavbar";
-function ProtectedLayout() {
-  return (
-    <div>
-      <div className="fixed top-0 left-0 w-full z-50">
-        <HostNavbar />
-      
-      </div>
-      {/* Navbar Section */}
 
-      {/* Main Content Section */}
-      <div className="pt-[4rem]">
-        <Outlet />
-      </div>
-    </div>
-  );
+function ProtectedLayout() {
+  return <FixedNavbarLayout navbar={<HostNavbar />} />;
 }
 
 export default ProtectedLayout;

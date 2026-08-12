@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import useCopyToClipboard from "../../hooks/useCopyToClipboard";
 import useMutationToast from "../../hooks/useMutationToast";
 import {
   useChallengeDataQuery,
@@ -17,6 +18,7 @@ import LeaderboardPanel from "./LeaderboardPanel";
 import ProblemList from "./ProblemList";
 import QuestionListModal from "./QuestionListModel";
 import ShowTestCasePanel from "./ShowTestCasePanel";
+import { convertToUTC } from "../../utils/date";
 
 function ChallengeOverviewPage() {
   const navigate = useNavigate();
@@ -27,8 +29,9 @@ function ChallengeOverviewPage() {
   const [isQuestionModalOpen, setIsQuestionModalOpen] = useState(false);
   const [showTestCasePanel, setShowTestCasePanel] = useState(false);
   const [showQuestionList, setShowQuestionList] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [question, setQuestion] = useState("");
+
+  const { copied, copy } = useCopyToClipboard();
 
   const { challengeID } = useSelector((state) => state.auth);
 
@@ -72,12 +75,7 @@ function ChallengeOverviewPage() {
     }
   }, [deleteStatus?.isSuccess]);
 
-  // Clipboard copy function
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(challengeData.key);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(challengeData.key);
 
   // Edit problem handler
   const handleEditProblem = (questionID) => {
@@ -104,12 +102,6 @@ function ChallengeOverviewPage() {
     setShowTestCasePanel((prev) => !prev);
   };
   
-
-  // Function to handle time conversion to UTC
-  const convertToUTC = (localDateTime) => {
-    const date = new Date(localDateTime);
-    return date.toISOString(); // Converts to ISO string in UTC format
-  };
 
   // Handle challenge data editing
   const handleEditChallengeData = async (e) => {

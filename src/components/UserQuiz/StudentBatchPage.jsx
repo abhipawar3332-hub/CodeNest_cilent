@@ -8,7 +8,7 @@ import {
   FaKey,
   FaArrowRight,
 } from "react-icons/fa";
-import moment from "moment";
+import { formatDisplayDate } from "../../utils/date";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
@@ -169,10 +169,6 @@ const YourBatches = ({ batches, onOpenJoin }) => {
           batch?.name?.toLowerCase().includes(searchQuery.toLowerCase())
         );
 
-  const formatDisplayDateTime = (date) => {
-    return moment(date).format("D MMMM YYYY");
-  };
-
   return (
     <div className="relative">
       <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
@@ -235,7 +231,7 @@ const YourBatches = ({ batches, onOpenJoin }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div className="flex items-center text-gray-500">
                       <span className="font-medium mr-2">Start Date:</span>
-                      {formatDisplayDateTime(batch.startDate)}
+                      {formatDisplayDate(batch.startDate)}
                     </div>
                     <div className="flex items-center text-gray-500">
                       <span className="font-medium mr-2">Batch Code:</span>

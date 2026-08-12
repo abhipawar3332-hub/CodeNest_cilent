@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FaFileUpload, FaPlus } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import useCopyToClipboard from "../../hooks/useCopyToClipboard";
 import useMutationToast from "../../hooks/useMutationToast";
 import AddQuizQuestion from "../../pages/quiz/AddQuizQuetion";
 import {
@@ -15,6 +16,7 @@ import LeaderboardPanel from "../CreateChallenge/LeaderboardPanel";
 import LoadingSpinner from "../LoadingSpinner";
 import QuizProblemList from "./QuizProblemList";
 import {ChatbotQuizQuestion} from "./ChatbotQuizQuestion";
+import { convertToUTC } from "../../utils/date";
 
 function QuizOverviewPage() {
   const navigate = useNavigate();
@@ -22,7 +24,8 @@ function QuizOverviewPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showQuestionList, setShowQuestionList] = useState(false);
-  const [copied, setCopied] = useState(false);
+
+  const { copied, copy } = useCopyToClipboard();
 
   const [quizAIModel,setquizAIModel]=useState(false);
 
@@ -60,12 +63,7 @@ function QuizOverviewPage() {
     }
   }, [deleteStatus.isSuccess]);
 
-  // Clipboard copy function
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(quizData.key);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const handleCopy = () => copy(quizData.key);
 
   const handleChatBot = ()=>{
     setquizAIModel(true);
@@ -74,12 +72,6 @@ function QuizOverviewPage() {
   // Show the modal for adding a new problem
   const handleAddNewProblem = () => {
     setShowQuestionList(true);
-  };
-
-  // Function to handle time conversion to UTC
-  const convertToUTC = (localDateTime) => {
-    const date = new Date(localDateTime);
-    return date.toISOString(); // Converts to ISO string in UTC format
   };
 
   // Handle challenge data editing

@@ -1,43 +1,16 @@
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { FaHome } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { FiSettings, FiUser } from "react-icons/fi";
 import { formatTime } from "../../constants/constant";
+import useChallengeCountdown from "../../hooks/useChallengeCountdown";
 import ConfirmationModal from "../../shared/ConfirmationModal";
 
 function QuizNavbar({ toggleQuestionList, challenge }) {
-  const [timeLeft, setTimeLeft] = useState(null);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [hasEnded, setHasEnded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  useEffect(() => {
-    if (!challenge) return;
-    const startTime = new Date(challenge.startTime).getTime();
-    const endTime = new Date(challenge.endTime).getTime();
-
-    const updateTimer = () => {
-      const currentTime = Date.now();
-      if (currentTime < startTime) {
-        setHasStarted(false);
-        setHasEnded(false);
-        setTimeLeft(startTime - currentTime);
-      } else if (currentTime >= startTime && currentTime <= endTime) {
-        setHasStarted(true);
-        setHasEnded(false);
-        setTimeLeft(endTime - currentTime);
-      } else {
-        setHasStarted(false);
-        setHasEnded(true);
-        setTimeLeft(0);
-      }
-    };
-
-    updateTimer();
-    const timer = setInterval(updateTimer, 1000);
-    return () => clearInterval(timer);
-  }, [challenge]);
+  const { timeLeft, hasStarted, hasEnded } = useChallengeCountdown(challenge);
 
   return (
     <div className="w-full h-[8vh] flex flex-wrap justify-between items-center px-4 md:px-8 bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-md">

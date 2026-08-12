@@ -1,9 +1,10 @@
 /* eslint-disable react/prop-types */
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { FaHome } from "react-icons/fa";
 import { FiSettings, FiUser } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import { formatTime } from "../../constants/constant";
+import useChallengeCountdown from "../../hooks/useChallengeCountdown";
 import { useEndChallengeMutation } from "../../redux/api/api";
 import ConfirmationModal from "../../shared/ConfirmationModal";
 
@@ -14,42 +15,12 @@ function CodeNavbar({
   toggleQuestionList,
   challenge,
 }) {
-  const [timeLeft, setTimeLeft] = useState(null);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [hasEnded, setHasEnded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const navigate = useNavigate();
   const [endChallenge] = useEndChallengeMutation();
 
-  // Effect to handle the timer and challenge states
-  useEffect(() => {
-    if (!challenge) return; // Guard against missing challenge data
-    const startTime = new Date(challenge.startTime).getTime();
-    const endTime = new Date(challenge.endTime).getTime();
-
-    const updateTimer = () => {
-      const currentTime = Date.now();
-      if (currentTime < startTime) {
-        setHasStarted(false);
-        setHasEnded(false);
-        setTimeLeft(startTime - currentTime);
-      } else if (currentTime >= startTime && currentTime <= endTime) {
-        setHasStarted(true);
-        setHasEnded(false);
-        setTimeLeft(endTime - currentTime);
-      } else {
-        setHasStarted(false);
-        setHasEnded(true);
-        setTimeLeft(0);
-      }
-    };
-
-    updateTimer(); // Run initially
-    const timer = setInterval(updateTimer, 1000); // Update every second
-
-    return () => clearInterval(timer); // Cleanup on unmount
-  }, [challenge]);
+  const { timeLeft, hasStarted, hasEnded } = useChallengeCountdown(challenge);
 
   const handleEndContest = useCallback(async () => {
     await endChallenge({ challengeId: challenge._id });

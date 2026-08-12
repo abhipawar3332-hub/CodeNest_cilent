@@ -8,6 +8,7 @@ import {
 } from "../../redux/api/api";
 import { useDispatch, useSelector } from "react-redux";
 import LoadingSpinner from "../LoadingSpinner";
+import { formatDisplayDate } from "../../utils/date";
 import PopupModal from "../../shared/PopupModal";
 import { setQuizID } from "../../redux/reducers/auth";
 import { useNavigate } from "react-router-dom";
@@ -37,9 +38,6 @@ const notifications = [
     read: true,
   },
 ];
-
-// Format date function
-const formatDate = (date) => moment(date).format("D MMMM YYYY");
 
 // Component for batch details
 const BatchDetailItem = ({ icon: Icon, label, value }) => (
@@ -227,7 +225,7 @@ const BatchDetailsPage = () => {
               <BatchDetailItem
                 icon={FaCalendar}
                 label="Start Date"
-                value={formatDate(startDate)}
+                value={formatDisplayDate(startDate)}
               />
               <BatchDetailItem
                 icon={FaUsers}

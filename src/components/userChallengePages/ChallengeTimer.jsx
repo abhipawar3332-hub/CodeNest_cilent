@@ -1,56 +1,26 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useState } from "react";
-import moment from "moment";
+import { useEffect, useRef } from "react";
 import { FaCheckCircle, FaClock, FaTimesCircle } from "react-icons/fa";
 import { formatTime } from "../../constants/constant";
+import useChallengeCountdown from "../../hooks/useChallengeCountdown";
 
 function ChallengeTimer({
   challengeData,
   isChallengeLoading,
   onChallengeStatusChange,
 }) {
-  const [timeLeft, setTimeLeft] = useState(null);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [hasEnded, setHasEnded] = useState(false);
-
-  useEffect(() => {
-    if (isChallengeLoading || !challengeData) return;
-
-    const startTime = moment(challengeData.startTime);
-    const endTime = moment(challengeData.endTime);
-
-    const updateTimer = () => {
-      const currentTime = moment();
-
-      if (currentTime.isBefore(startTime)) {
-        setHasStarted(false);
-        setHasEnded(false);
-        setTimeLeft(startTime.diff(currentTime));
-      } else if (currentTime.isBetween(startTime, endTime)) {
-        setHasStarted(true);
-        setHasEnded(false);
-        setTimeLeft(endTime.diff(currentTime));
-      } else {
-        setHasStarted(false);
-        setHasEnded(true);
-        setTimeLeft(0);
-      }
-    };
-
-    // Notify the parent component of the current challenge status
-    onChallengeStatusChange({ hasStarted, hasEnded });
-
-    updateTimer();
-    const timer = setInterval(updateTimer, 1000);
-
-    return () => clearInterval(timer);
-  }, [
-    isChallengeLoading,
+  const { timeLeft, hasStarted, hasEnded } = useChallengeCountdown(
     challengeData,
-    hasStarted,
-    hasEnded,
-    onChallengeStatusChange,
-  ]);
+    { enabled: !isChallengeLoading }
+  );
+
+  const statusChangeRef = useRef(onChallengeStatusChange);
+  statusChangeRef.current = onChallengeStatusChange;
+
+  // Notify the parent component of the current challenge status
+  useEffect(() => {
+    statusChangeRef.current({ hasStarted, hasEnded });
+  }, [hasStarted, hasEnded]);
 
   return (
     <div className="flex flex-col items-center justify-center space-y-6 p-6 bg-gradient-to-br from-gray-800 via-gray-700 to-gray-900 shadow-md rounded-lg border border-gray-600 w-full max-w-lg mx-auto mt-10 transition duration-300 transform hover:scale-105 hover:shadow-2xl hover:bg-opacity-90 relative">

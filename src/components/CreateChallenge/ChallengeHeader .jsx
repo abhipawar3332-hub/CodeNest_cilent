@@ -1,6 +1,4 @@
 /* eslint-disable react/prop-types */
-import clsx from "clsx";
-import moment from "moment";
 import {
   FaCalendarAlt,
   FaClipboard,
@@ -10,6 +8,9 @@ import {
   FaTrash,
   FaWhatsapp,
 } from "react-icons/fa";
+import HeaderActionButton from "../../shared/HeaderActionButton";
+import HeaderDateCard from "../../shared/HeaderDateCard";
+import { formatDisplayDateTime, formatInputDateTime } from "../../utils/date";
 
 const ChallengeHeader = ({
   challengeData,
@@ -21,16 +22,6 @@ const ChallengeHeader = ({
   copied,
   showKey = true,
 }) => {
-  // Function to format date and time for display (e.g., "1 December 2024, 14:30")
-  const formatDisplayDateTime = (date) => {
-    return moment(date).format("D MMMM YYYY, h:mm A");
-  };
-
-  // Function to format date and time for input field (e.g., "2024-12-01T14:30")
-  const formatInputDateTime = (date) => {
-    return moment(date).format("YYYY-MM-DDTHH:mm");
-  };
-
   const shareOnWhatsApp = () => {
     const message = `
 📢 *Join the Coding Challenge.* 
@@ -61,33 +52,6 @@ const ChallengeHeader = ({
       "_blank"
     );
   };
-
-  const DateCard = ({ label, icon: Icon, date }) => (
-    <section className="flex flex-col items-start bg-gradient-to-r from-indigo-200 to-indigo-300 text-indigo-800 py-4 px-6 rounded-lg font-semibold shadow-md w-full sm:w-auto max-w-xs transition duration-300 transform hover:scale-105">
-      <div className="flex items-center gap-2 mb-2">
-        <Icon className="text-indigo-600" />
-        <span className="font-bold text-indigo-700">{label}</span>
-      </div>
-      <span className="text-gray-700">{formatDisplayDateTime(date)}</span>
-    </section>
-  );
-
-  const ActionButton = ({ label, icon: Icon, onClick, color }) => (
-    <button
-      onClick={onClick}
-      className={clsx(
-        "flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-full font-medium shadow-lg transition duration-200 transform hover:scale-105 whitespace-nowrap text-sm sm:text-base",
-        {
-          "bg-green-500 text-white hover:bg-green-600": color === "green",
-          "bg-indigo-600 text-white hover:bg-indigo-700": color === "indigo",
-          "bg-red-600 text-white hover:bg-red-700": color === "red",
-        }
-      )}
-    >
-      <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-      {label}
-    </button>
-  );
 
   return (
     <header className="p-8 rounded-lg bg-white shadow-lg w-full mb-6">
@@ -145,12 +109,12 @@ const ChallengeHeader = ({
             {challengeData.description}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-8 text-sm text-gray-800 mb-6">
-            <DateCard
+            <HeaderDateCard
               label="Start Date"
               icon={FaCalendarAlt}
               date={challengeData.startTime}
             />
-            <DateCard
+            <HeaderDateCard
               label="End Date"
               icon={FaCalendarAlt}
               date={challengeData.endTime}
@@ -172,7 +136,7 @@ const ChallengeHeader = ({
                 </div>
                 {/* Copy Button */}
                 <div className="w-full sm:w-auto ml-2 ">
-                  <ActionButton
+                  <HeaderActionButton
                     label={copied ? "Copied!" : "Copy"}
                     icon={copied ? FaClipboardCheck : FaClipboard}
                     onClick={handleCopy}
@@ -187,7 +151,7 @@ const ChallengeHeader = ({
             {/* Share on WhatsApp Button */}
             {showKey && (
               <div className="w-full flex justify-center">
-                <ActionButton
+                <HeaderActionButton
                   label="Share on WhatsApp"
                   icon={FaWhatsapp}
                   onClick={shareOnWhatsApp}
@@ -199,14 +163,14 @@ const ChallengeHeader = ({
 
             {/* Edit and Delete Buttons */}
             <div className="w-full flex flex-col sm:flex-row justify-center gap-4">
-              <ActionButton
+              <HeaderActionButton
                 label={`Edit ${showKey ? "Challenge" : "Quiz"}`}
                 icon={FaTasks}
                 onClick={() => setIsEditing(true)}
                 color="indigo"
                 className="flex-1 sm:flex-none"
               />
-              <ActionButton
+              <HeaderActionButton
                 label={`Delete ${showKey ? "Challenge" : "Quiz"}`}
                 icon={FaTrash}
                 onClick={() => setIsModalOpen(true)}

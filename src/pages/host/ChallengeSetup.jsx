@@ -210,6 +210,7 @@ import {
   useCreateQuizMutation,
 } from "../../redux/api/api";
 import { useSelector } from "react-redux";
+import { convertToUTC } from "../../utils/date";
 
 function ChallengeSetup({ onClose, activeMode }) {
   const [title, setTitle] = useState("");
@@ -250,11 +251,6 @@ function ChallengeSetup({ onClose, activeMode }) {
       onClose();
     }
   }, [mutationStatus.isSuccess, onClose]);
-
-  const convertToUTC = (localDateTime) => {
-    const date = new Date(localDateTime);
-    return date.toISOString();
-  };
 
   const validateForm = () => {
     const errors = {};
