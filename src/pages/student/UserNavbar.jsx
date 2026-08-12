@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { config, server } from "../../constants/config";
 import { userNotExists } from "../../redux/reducers/auth";
+import { getErrorMessage } from "../../utils/errors";
 
 function UserNavbar() {
   const [isLoading, setIsLoading] = useState(false);
@@ -23,7 +24,8 @@ function UserNavbar() {
         toast.success(data.message);
       } else throw new Error(data.message);
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Something went wrong");
+      console.error("User logout failed:", error);
+      toast.error(getErrorMessage(error, "Something went wrong"));
     } finally {
       setIsLoading(false);
     }

@@ -1,5 +1,6 @@
 import axios from "axios";
 import React, { useEffect } from "react";
+import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { BrowserRouter, Route, Routes, useNavigate } from "react-router-dom";
 
@@ -41,6 +42,7 @@ import {
 // Config
 import NotFound from "./components/NotFound";
 import { config, server } from "./constants/config";
+import { getErrorMessage, isUnauthorizedError } from "./utils/errors";
 import MainQuiz from "./pages/quiz/MainQuiz";
 import QuizOverviewPage from "./components/quiz components/QuizOverviewPage";
 import BatchDetailsPage from "./components/UserQuiz/BatchDetailsPage";
@@ -49,6 +51,14 @@ import AddQuizQuestion from "./pages/quiz/AddQuizQuetion";
 import BatchPage from "./pages/quiz/BatchPage";
 import WordQuizImporter from "./shared/WordQuizImporter";
 import QuizResults from "./pages/quiz/QuizResults";
+
+// A logged out visitor legitimately gets a 401/403 from the profile endpoints,
+// anything else means the session check itself failed and must be surfaced.
+const reportAuthFailure = (scope, error) => {
+  if (isUnauthorizedError(error)) return;
+  console.error(`Failed to verify ${scope} session:`, error);
+  toast.error(getErrorMessage(error, "Unable to verify your session."));
+};
 
 function App() {
   const { host, loading, user } = useSelector((state) => state.auth);
@@ -67,7 +77,10 @@ function App() {
           dispatch(hostNotExists());
         }
       })
-      .catch(() => dispatch(hostNotExists()));
+      .catch((error) => {
+        dispatch(hostNotExists());
+        reportAuthFailure("host", error);
+      });
   }, [dispatch]);
 
   // Check User Authentication
@@ -82,7 +95,10 @@ function App() {
           dispatch(userNotExists());
         }
       })
-      .catch(() => dispatch(userNotExists()));
+      .catch((error) => {
+        dispatch(userNotExists());
+        reportAuthFailure("user", error);
+      });
   }, [dispatch]);
 
   // Auto redirect user to student dashboard if logged in

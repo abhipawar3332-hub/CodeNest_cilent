@@ -6,6 +6,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { formatTime } from "../../constants/constant";
 import { useEndChallengeMutation } from "../../redux/api/api";
 import ConfirmationModal from "../../shared/ConfirmationModal";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "../../utils/errors";
 
 function CodeNavbar({
   handleRun,
@@ -52,7 +54,13 @@ function CodeNavbar({
   }, [challenge]);
 
   const handleEndContest = useCallback(async () => {
-    await endChallenge({ challengeId: challenge._id });
+    try {
+      await endChallenge({ challengeId: challenge._id }).unwrap();
+    } catch (error) {
+      console.error("Failed to end the challenge:", error);
+      toast.error(getErrorMessage(error, "Failed to end the contest."));
+      return; // Keep the user in the contest when the request failed
+    }
     setIsModalOpen(false);
     navigate("/"); // Navigate directly after challenge ends
   }, [endChallenge, challenge, navigate]);

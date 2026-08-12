@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useGenerateQuestionsFromAIMutation } from "../../redux/api/api";
+import { getErrorMessage } from "../../utils/errors";
 // import { toast } from "react-toastify"; // optional
 
 export const ChatBotModal = ({ onClose }) => {
@@ -51,7 +52,10 @@ export const ChatBotModal = ({ onClose }) => {
       console.error("Chatbot error:", error);
       setMessages((prev) => [
         ...prev.slice(0, -1), // remove "Thinking..."
-        { from: "bot", text: "❌ Error connecting to server." },
+        {
+          from: "bot",
+          text: `❌ ${getErrorMessage(error, "Error connecting to server.")}`,
+        },
       ]);
     }
   };

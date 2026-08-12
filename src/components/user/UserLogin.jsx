@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import { useDispatch } from "react-redux";
 import { config, server } from "../../constants/config";
 import { userExists } from "../../redux/reducers/auth"; // Placeholder, replace as needed
+import { getErrorMessage } from "../../utils/errors";
 import { useNavigate } from "react-router-dom";
 
 function UserLogin() {
@@ -34,10 +35,13 @@ function UserLogin() {
         dispatch(userExists(user)); // Placeholder action, replace with actual action
         toast.success(message); // Displaying success message from the API
         navigate("/")
+      } else {
+        toast.error(message || "Login failed. Please try again.");
       }
     } catch (error) {
       // If there was an error, show the error message
-      toast.error(error?.response?.data?.message || "Something Went Wrong");
+      console.error("User login failed:", error);
+      toast.error(getErrorMessage(error, "Something Went Wrong"));
     }
   };
 

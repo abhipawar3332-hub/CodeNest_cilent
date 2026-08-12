@@ -7,6 +7,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { config } from "../../constants/config";
 import { hostExists, userExists } from "../../redux/reducers/auth";
+import { getErrorMessage } from "../../utils/errors";
 import { useGoogleLogin } from "@react-oauth/google";
 
 const Login = ({ userType, onSubmit, toggleForm }) => {
@@ -74,11 +75,12 @@ const Login = ({ userType, onSubmit, toggleForm }) => {
         toast.success(message);
         onSubmit();
         navigate(userType === "admin" ? "/admin-dashboard" : "/student");
+      } else {
+        toast.error(message || "Login failed. Please try again.");
       }
     } catch (error) {
-      toast.error(
-        error?.response?.data?.message || "Login failed. Please try again."
-      );
+      console.error("Login failed:", error);
+      toast.error(getErrorMessage(error, "Login failed. Please try again."));
     } finally {
       toast.dismiss(loginToast); // Dismiss the loading toast
       setIsLoading(false); // Hide loader after response
@@ -134,18 +136,8 @@ const Login = ({ userType, onSubmit, toggleForm }) => {
         toast.error("Google authentication failed. Please try again.");
       }
     } catch (error) {
-      console.log("Error during Google login:", error);
-
-      if (!error.response) {
-        toast.error("Network error. Please check your internet connection.");
-      } else if (error.response.status >= 500) {
-        toast.error("Server error. Please try again later.");
-      } else {
-        toast.error(
-          error?.response?.data?.message ||
-            "Google login failed. Please try again."
-        );
-      }
+      console.error("Error during Google login:", error);
+      toast.error(getErrorMessage(error, "Google login failed. Please try again."));
     } finally {
       toast.dismiss(googleLoginToast); // Dismiss the Google login loading toast
       setGoogleLoginLoading(false); // Set Google login loading state back to false

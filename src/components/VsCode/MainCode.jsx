@@ -15,6 +15,7 @@ import QuestionDescription from "./QuestionDescription";
 import { CODE_SNIPPETS } from "../../constants/constant";
 import SubmissionResultCard from "./SubmissionResultCard";
 import { useNavigate } from "react-router-dom";
+import { getErrorMessage } from "../../utils/errors";
 
 function MainCode() {
   const editorRef = useRef();
@@ -60,8 +61,6 @@ function MainCode() {
     if (submitStatus.isSuccess) {
       const data = submitStatus.data;
 
-      console.log(data);
-
       setSubmissionResult({
         totalTestCases: data?.totalTestCases || 0,
         passedTestCases: data?.passedTestCases || 0,
@@ -69,8 +68,23 @@ function MainCode() {
           ? data?.errorDetails || "An unknown error occurred."
           : "",
       });
+    } else if (submitStatus.isError) {
+      console.error("Submission failed:", submitStatus.error);
+      setSubmissionResult({
+        totalTestCases: 0,
+        passedTestCases: 0,
+        ErrorMessage: getErrorMessage(
+          submitStatus.error,
+          "Submission failed. Please try again."
+        ),
+      });
     }
-  }, [submitStatus.isSuccess, submitStatus.isError]);
+  }, [
+    submitStatus.isSuccess,
+    submitStatus.isError,
+    submitStatus.data,
+    submitStatus.error,
+  ]);
 
   const [editorContent, setEditorContent] = useState(
     questionData?.boilerplateCode?.[language] || ""
@@ -131,7 +145,9 @@ function MainCode() {
         })
         .catch((error) => {
           console.error("Unable to run code", error);
-          setErrorMessage("An error occurred while executing the code.");
+          setErrorMessage(
+            getErrorMessage(error, "An error occurred while executing the code.")
+          );
           reject(error);
         })
         .finally(() => {
@@ -151,7 +167,11 @@ function MainCode() {
     }
 
     setOutputVisible(true);
-    runCode(sourceCode);
+    runCode(sourceCode).catch((error) => {
+      // The failure is already shown in the output panel by runCode; this keeps
+      // it from becoming an unhandled promise rejection.
+      console.error("Run request failed:", error);
+    });
   };
 
   const handleSubmit = async () => {
@@ -177,15 +197,16 @@ function MainCode() {
         language: language,
       };
 
-      console.log("SubData : ", submissionData);
-
-      await submitCode(submissionData); // Submit the code
+      await submitCode(submissionData).unwrap(); // Submit the code
     } catch (error) {
       console.error("Error during submission:", error);
       setSubmissionResult({
         totalTestCases: 0,
         passedTestCases: 0,
-        ErrorMessage: "Submission failed. Please try again.",
+        ErrorMessage: getErrorMessage(
+          error,
+          "Submission failed. Please try again."
+        ),
       });
       setShowSubmissionResult(true); // Show result card with error
     } finally {

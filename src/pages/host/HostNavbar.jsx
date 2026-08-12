@@ -147,6 +147,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { config, server } from "../../constants/config";
 import { hostNotExists } from "../../redux/reducers/auth";
+import { getErrorMessage } from "../../utils/errors";
 
 function HostNavbar() {
   const [isLoading, setIsLoading] = useState(false);
@@ -167,7 +168,8 @@ function HostNavbar() {
         throw new Error(data.message);
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Something Went Wrong");
+      console.error("Host logout failed:", error);
+      toast.error(getErrorMessage(error, "Something Went Wrong"));
     } finally {
       setIsLoading(false);
     }

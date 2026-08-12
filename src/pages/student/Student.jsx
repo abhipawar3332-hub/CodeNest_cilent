@@ -26,7 +26,9 @@ const Student = () => {
       return;
     }
     try {
-      await joinChallenge({ challengeKey: key });
+      // unwrap() so a rejected request actually reaches this catch; the toast
+      // itself is handled by useMutationToast above.
+      await joinChallenge({ challengeKey: key }).unwrap();
     } catch (error) {
       console.error("Error while joining challenge:", error);
     }

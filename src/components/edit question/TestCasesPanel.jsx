@@ -70,16 +70,18 @@ function TestCasesPanel() {
           output: newTestCase.output.replace(/\n/g, "\n"), // Ensure new lines are formatted for JSON
         };
 
+        // unwrap() so a failed request rejects instead of resolving with an
+        // `error` payload, which used to reset the form as if it had succeeded.
         if (updateTestCaseId) {
           await updateTestCase({
             id: updateTestCaseId,
             data: formattedData,
-          });
+          }).unwrap();
         } else {
           await addTestCase({
             id: questionID,
             data: formattedData,
-          });
+          }).unwrap();
         }
 
         // Reset form after submission
@@ -92,7 +94,8 @@ function TestCasesPanel() {
         });
         setUpdateTestCaseId(null);
       } catch (error) {
-        toast.error(error.data?.error?.message || "Something went wrong");
+        // The toast is handled by useMutationToast above.
+        console.error("Failed to save the test case:", error);
       }
     } else {
       toast.error("Input and output are required");
@@ -104,20 +107,20 @@ function TestCasesPanel() {
     setIsModalOpen(true);
   };
 
-  const handleConfirmDelete = () => {
-    deleteTestCase(testCaseToDelete)
-      .then((res) => {
-        toast.success(res?.data?.message || "Test case successfully deleted.");
-      })
-      .catch((error) => {
-        toast.error(
-          error?.data?.error?.message ||
-            "Failed to delete the test case. Please try again later."
-        );
-      });
+  const handleConfirmDelete = async () => {
+    const id = testCaseToDelete;
 
     setIsModalOpen(false);
     setTestCaseToDelete(null);
+
+    try {
+      // Without unwrap() a rejected delete still resolved, so the success toast
+      // was shown for failed deletions.
+      await deleteTestCase(id).unwrap();
+    } catch (error) {
+      // The toast is handled by useMutationToast above.
+      console.error("Failed to delete the test case:", error);
+    }
   };
 
   const editTestCase = (testCase) => {

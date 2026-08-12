@@ -1,5 +1,6 @@
 import axios from "axios";
 import { LANGUAGE_VERSIONS } from "../constants/constant";
+import { getErrorMessage } from "../utils/errors";
 
 const API = axios.create({
   baseURL: "https://emkc.org/api/v2/piston",
@@ -76,6 +77,8 @@ export const executeCode = async (language, sourceCode, testCases = []) => {
     return results;
   } catch (error) {
     console.error("Code execution failed:", error);
-    throw new Error("Error while executing code.");
+    throw new Error(getErrorMessage(error, "Error while executing code."), {
+      cause: error,
+    });
   }
 };
