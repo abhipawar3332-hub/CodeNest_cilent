@@ -58,7 +58,8 @@ const ChallengeHeader = ({
     // Open WhatsApp with the encoded message
     window.open(
       `https://api.whatsapp.com/send/?text=${encodedMessage}`,
-      "_blank"
+      "_blank",
+      "noopener,noreferrer"
     );
   };
 

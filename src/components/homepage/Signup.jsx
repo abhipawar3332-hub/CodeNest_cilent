@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { FaGoogle } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { config } from "../../constants/config";
+import { config, server } from "../../constants/config";
 import { hostExists, userExists } from "../../redux/reducers/auth";
 
 // Helper function for validation
@@ -64,7 +64,7 @@ const Signup = ({ userType, onSubmit, toggleForm }) => {
 
     try {
       const { data } = await axios.post(
-        `${import.meta.env.VITE_SERVER}${endpoint}`,
+        `${server}${endpoint}`,
         formData,
         config
       );
@@ -115,7 +115,7 @@ const Signup = ({ userType, onSubmit, toggleForm }) => {
 
         // Send the authorization code to your backend for further processing
         const { data } = await axios.post(
-          `${import.meta.env.VITE_SERVER}${endpoint}`,
+          `${server}${endpoint}`,
           { code: authCode },
           config
         );

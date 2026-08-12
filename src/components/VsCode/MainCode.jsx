@@ -60,8 +60,6 @@ function MainCode() {
     if (submitStatus.isSuccess) {
       const data = submitStatus.data;
 
-      console.log(data);
-
       setSubmissionResult({
         totalTestCases: data?.totalTestCases || 0,
         passedTestCases: data?.passedTestCases || 0,
@@ -176,8 +174,6 @@ function MainCode() {
         code: sourceCode,
         language: language,
       };
-
-      console.log("SubData : ", submissionData);
 
       await submitCode(submissionData); // Submit the code
     } catch (error) {
